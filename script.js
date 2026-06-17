@@ -1,11 +1,16 @@
-console.log("Hello, World");
+const outputTag = document.querySelector("output");
 const formTag = document.querySelector("form");
 formTag.onsubmit = handleSubmit;
 
 const savedInfoString = localStorage.getItem("userInfoString");
 const savedInfo = JSON.parse(savedInfoString);
-const outputTag = document.querySelector("output");
-outputTag.innerText = "You're logged in, " + savedInfo.firstname + "!";
+const message = savedInfo.message;
+const isInvalid = message === "Invalid credentials";
+if (isInvalid) {
+  outputTag.innerText = "";
+} else {
+  outputTag.innerText = "You're logged in, " + savedInfo.firstname + "!";
+}
 
 async function handleSubmit(event) {
   event.preventDefault();
@@ -15,16 +20,26 @@ async function handleSubmit(event) {
     password: form.elements.password.value,
   };
   const dataString = JSON.stringify(data);
-  const response = await fetch("https://dummyjson.com/users/auth/login", {
+  const response = await fetch("https://dummyjson.com/auth/login", {
     method: "POST",
-    headers: { "Content-Type": "applicatiom/json" },
+    headers: { "Content-Type": "application/json" },
     body: dataString,
   });
   const result = await response.json();
   const message = result.message;
   const userInfo = result;
-  outputTag.innerText = "You're logged in," + userInfo.firstName + "!";
 
-  const userInfoString = JSON.stringify(userInfo);
-  localStorage.setItem("userInfoString", userInfoString);
+  const isInvalid = message === "Invalid credentials";
+
+  if (isInvalid) {
+    outputTag.innerText = "Your username or password is invalid.";
+    const messageObject = result;
+    const messageObjectString = JSON.stringify(messageObject);
+    localStorage.setItem("userInfoString", messageObjectString);
+  } else {
+    outputTag.innerText = "You're logged in, " + userInfo.firstName;
+    const userInfoString = JSON.stringify(userInfo);
+    localStorage.setItem("userInfoString", userInfoString);
+    form.reset();
+  }
 }
